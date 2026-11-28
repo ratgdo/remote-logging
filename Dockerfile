@@ -7,6 +7,7 @@ LABEL org.opencontainers.image.licenses="GPL-2.0-only"
 
 ENV HOST=""
 ENV LOG_FILE="/log/ratgdo.log"
+ENV LOG_LEVEL="verbose"
 
 RUN mkdir -p /log && \
     apk add --no-cache bash curl ca-certificates
