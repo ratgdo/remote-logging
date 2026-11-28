@@ -1,27 +1,38 @@
 Scripts for remote logging data from ratgdo
 
-## macOS & Linux
-* Usage: `./ratgdo-logger.sh <RATGDO HOSTNAME OR IP> [OPTIONAL OUTPUT LOG FILE]`
-* To capture to a file append the optional `[OPTIONAL OUTPUT LOG FILE]`.
-* Optionally, you can specify the ratgdo hostname/ip and output log file by
-  setting the environment variables `HOST` and `LOG_FILE`, respectively.
+## ESPHome Log Levels
 
-**Example:**
+When connected to a `ratgdo-esphome` device that supports runtime log levels, the logger automatically switches the firmware to `Verbose` when capture starts and restores it to `Normal` on exit (`Ctrl+C`). Log level switching only applies to `ratgdo-esphome` devices; `ratgdo-homekit` devices are unaffected.
+
+Available log levels:
+* `verbose` *(default)*: Captures full protocol, command, door state, and encoder debug logs while excluding rapid Disco distance sensor readings.
+* `normal`: Captures standard firmware logs without verbose protocol traces.
+* `distance`: Captures `verbose` logs plus rapid vehicle presence / VL53L4CX distance sensor readings on the ratgdo32 disco.
+
+## macOS & Linux
+* Usage: `./ratgdo-logger.sh [-l normal|verbose|distance] <RATGDO HOSTNAME OR IP> [OPTIONAL OUTPUT LOG FILE]`
+* To capture to a file append the optional `[OPTIONAL OUTPUT LOG FILE]`.
+* Optionally, you can specify the ratgdo hostname/ip, output log file, and log level by setting the environment variables `HOST`, `LOG_FILE`, and `LOG_LEVEL`, respectively.
+
+**Examples:**
 ```bash
 $ ./ratgdo-logger.sh 10.0.1.191
 Pinging 10.0.1.191...
 ✅ Host 10.0.1.191 is reachable.
 Checking firmware type...
 ✅ ratgdo-esphome detected
-2025-08-01T12:20:03Z data: [D][ratgdo_secplus2:322]: Received packet: : [55 01 00 94 3F 38 DA FC 72 BE FF 91 12 E9 D0 02 A9 74 9C]
-2025-08-01T12:20:03Z data: [D][ratgdo:120]: Door state=CLOSED
-2025-08-01T12:20:03Z data: [D][ratgdo:229]: Light state=OFF
-2025-08-01T12:20:03Z data: [D][ratgdo:235]: Lock state=UNLOCKED
-2025-08-01T12:20:03Z data: [D][ratgdo:214]: Learn state=INACTIVE
+✅ Firmware log level set to 'Verbose'
+2025-08-01T12:20:03Z data: [D][ratgdo_secplus2:322]: Received packet: [55:01:00:94:3F:38:DA:FC:72:BE:FF:91:12:E9:D0:02:A9:74:9C]
+2025-08-01T12:20:03Z data: [D][ratgdo_secplus2:383]: [12045] received rolling=0004e42 fixed=009a56f0fa data=02600281
+2025-08-01T12:20:03Z data: [D][ratgdo_secplus2:391]: cmd=081 (STATUS) byte2=02 byte1=60 nibble=2
+2025-08-01T12:20:03Z data: [D][ratgdo:275]: Door state=CLOSED
+
+# Include rapid vehicle distance sensor logs on ratgdo32 disco:
+$ ./ratgdo-logger.sh -l distance 10.0.1.191 disco.log
 ```
 
 ## Windows PowerShell
-* Usage: `.\ratgdo-logger.ps1 -HostName <RATGDO HOSTNAME OR IP>`
+* Usage: `.\ratgdo-logger.ps1 -HostName <RATGDO HOSTNAME OR IP> [-LogLevel Normal|Verbose|Distance]`
 * To capture to a file append the command with: ` > my.log`
 
 ## Docker
@@ -30,6 +41,7 @@ Checking firmware type...
 
 ```bash
 docker run -d -e HOST="<RATGDO HOSTNAME OR IP>" \
+    -e LOG_LEVEL="verbose" \
     -v ratgdo-log:/log \
     --name ratgdo-logger \
     --restart unless-stopped \
@@ -61,6 +73,7 @@ services:
     image: ghcr.io/ratgdo/remote-logging:latest
     environment:
       HOST: "<RATGDO HOSTNAME OR IP>"
+      LOG_LEVEL: "verbose"
     volumes:
       - ratgdo-log:/log
     restart: unless-stopped
