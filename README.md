@@ -2,12 +2,12 @@ Scripts for remote logging data from ratgdo
 
 ## ESPHome Log Levels
 
-When connected to a `ratgdo-esphome` device that supports runtime log levels, the logger automatically switches the firmware to `Verbose` when capture starts and restores it to `Normal` on exit (`Ctrl+C`). Log level switching only applies to `ratgdo-esphome` devices; `ratgdo-homekit` devices are unaffected.
+When connected to a `ratgdo-esphome` device that supports runtime log levels, the logger automatically switches the firmware to `Verbose` when capture starts and restores it to `Normal` on exit (`Ctrl+C` or `docker stop`). The firmware setting is runtime-only and also resets to `Normal` if the device reboots. Log level switching only applies to `ratgdo-esphome` devices; `ratgdo-homekit` devices are unaffected.
 
 Available log levels:
-* `verbose` *(default)*: Captures full protocol, command, door state, and encoder debug logs while excluding rapid Disco distance sensor readings.
+* `verbose` *(default)*: Captures full protocol, command, door state, and encoder debug logs while excluding rapid Disco distance sensor readings (`pct_in_range`, `Off counter`, and VL53L4CX range measurements).
 * `normal`: Captures standard firmware logs without verbose protocol traces.
-* `distance`: Captures `verbose` logs plus rapid vehicle presence / VL53L4CX distance sensor readings on the ratgdo32 disco.
+* `distance`: Selects the `Verbose with distance` firmware tier on the ratgdo32 disco, capturing `verbose` logs plus rapid vehicle presence (`pct_in_range`, `Off counter`) and VL53L4CX distance sensor readings.
 
 ## macOS & Linux
 * Usage: `./ratgdo-logger.sh [-l normal|verbose|distance] <RATGDO HOSTNAME OR IP> [OPTIONAL OUTPUT LOG FILE]`
